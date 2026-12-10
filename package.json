@@ -1,0 +1,12 @@
+{
+  "name": "build-day-fable-5-2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Specs y harness del Fable 5.2 Build Day de Claude Community Bogotá: Fable 5.1 contra 5.2 en igualdad de condiciones.",
+  "type": "module",
+  "scripts": {
+    "nueva": "node harness/nueva-corrida.mjs",
+    "tablero": "node harness/tablero.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

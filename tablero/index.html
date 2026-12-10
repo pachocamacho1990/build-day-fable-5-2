@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablero · Fable 5.2 Build Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141413;--ivory:#FAF9F5;--oat:#E8E6DC;--clay:#D97757;--slate:#3D3D3A;--muted:#5E5D59;--blue:#6A9BCC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:Poppins,Arial,sans-serif}
+header{background:var(--clay);padding:40px 48px 32px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+h1{font-family:Lora,Georgia,serif;font-weight:400;font-size:56px;margin:4px 0 0;line-height:1.05}
+.eyebrow{font-weight:600;font-size:15px;margin:0}
+.meta{font-size:14px;text-align:right}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ink);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+main{padding:40px 48px 80px;display:flex;flex-direction:column;gap:48px}
+.reto h2{font-family:Lora,Georgia,serif;font-weight:400;font-size:34px;margin:0 0 20px}
+.duelo{display:grid;grid-template-columns:200px 1fr 1fr;gap:16px;align-items:stretch;margin-bottom:16px}
+.equipo{font-weight:600;font-size:18px;padding-top:20px}
+.carril{background:var(--oat);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;min-height:120px}
+.carril.vacio{opacity:.45;justify-content:center;align-items:center;font-size:14px}
+.cab{display:flex;justify-content:space-between;align-items:baseline}
+.modelo{font-weight:700;font-size:14px;letter-spacing:.04em}
+.modelo.m52{color:var(--clay)}
+.hora{font-size:12px;color:var(--muted)}
+.hitos{display:flex;gap:4px}
+.hito{flex:1;height:26px;border-radius:6px;background:rgba(20,20,19,.08);font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:background .4s}
+.hito.ok{background:var(--ink);color:var(--ivory)}
+.hito.fallido{background:var(--clay);color:var(--ink)}
+.nota{font-family:Lora,Georgia,serif;font-size:15px;color:var(--slate);margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:5px 0;border-top:1px solid rgba(20,20,19,.1)}
+td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+td.v.gana::after{content:"  mejor";font-size:11px;color:var(--clay);font-weight:700}
+.vacio-total{font-family:Lora,Georgia,serif;font-size:22px;color:var(--slate)}
+footer{position:fixed;bottom:0;left:0;right:0;padding:10px 48px;font-weight:700;font-size:12px;letter-spacing:.06em;background:var(--ivory);border-top:1px solid var(--oat)}
+@media(max-width:900px){.duelo{grid-template-columns:1fr}h1{font-size:40px}}
+</style>
+</head>
+<body>
+<header>
+  <div><p class="eyebrow">Claude Community Bogotá · Fable 5.2 Build Day</p><h1>Fable 5.1 contra 5.2, en vivo.</h1></div>
+  <div class="meta"><span class="live"><span class="dot"></span>actualizando</span><br><span id="actualizado">—</span></div>
+</header>
+<main id="app"><p class="vacio-total">Todavía no hay corridas reportadas. Crea una con <b>npm run nueva</b>.</p></main>
+<footer>CLAUDE COMMUNITY</footer>
+<script>
+// En GitHub Pages lee los resultados del repo; en local, del servidor del harness.
+const REPO = 'pachocamacho1990/build-day-fable-5-2';
+const LOCAL = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+
+async function cargar() {
+  if (LOCAL) {
+    const [r, d] = await Promise.all([fetch('/api/retos'), fetch('/api/resultados')]);
+    return [await r.json(), await d.json()];
+  }
+  const base = `https://raw.githubusercontent.com/${REPO}/main/`;
+  const retos = await (await fetch(base + 'retos/retos.json', { cache: 'no-store' })).json();
+  const lista = await (await fetch(`https://api.github.com/repos/${REPO}/contents/resultados`, { cache: 'no-store' })).json();
+  const datos = await Promise.all((Array.isArray(lista) ? lista : []).filter(f => f.name.endsWith('.json')).map(f => fetch(f.download_url, { cache: 'no-store' }).then(r => r.json()).catch(() => null)));
+  return [retos, datos.filter(Boolean)];
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clave = m => (m || '').includes('5-2') || (m || '').includes('5.2') ? '52' : '51';
+
+function estado(c, def) {
+  const metricas = {}, porHito = {};
+  let ultima = null;
+  for (const e of c.eventos || []) {
+    Object.assign(metricas, e.metricas || {});
+    porHito[e.hito] = e.estado;
+    ultima = e;
+  }
+  return { metricas, porHito, ultima };
+}
+
+function carril(c, def, rival, modeloKey) {
+  if (!c) return `<div class="carril vacio">sin corrida ${modeloKey === '52' ? 'Fable 5.2' : 'Fable 5.1'}</div>`;
+  const s = estado(c, def), r = rival ? estado(rival, def) : null;
+  const hitos = def.hitos.map(h => `<div class="hito ${s.porHito[h] === 'ok' ? 'ok' : s.porHito[h] ? 'fallido' : ''}">${h}</div>`).join('');
+  const filas = Object.entries(def.metricas).filter(([k]) => k in s.metricas).map(([k, m]) => {
+    const v = s.metricas[k], o = r?.metricas[k];
+    const gana = o !== undefined && (m.mejor === 'alto' ? v > o : v < o);
+    return `<tr><td>${esc(m.label)}</td><td class="v ${gana ? 'gana' : ''}">${esc(v)}</td></tr>`;
+  }).join('');
+  const hora = s.ultima ? new Date(s.ultima.hora).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) : '';
+  return `<div class="carril"><div class="cab"><span class="modelo m${modeloKey}">${modeloKey === '52' ? 'FABLE 5.2' : 'FABLE 5.1'}</span><span class="hora">${hora}</span></div>
+  <div class="hitos">${hitos}</div>${s.ultima?.nota ? `<p class="nota">${esc(s.ultima.nota)}</p>` : ''}${filas ? `<table>${filas}</table>` : ''}</div>`;
+}
+
+function pintar(retos, datos) {
+  const app = document.getElementById('app');
+  if (!datos.length) return;
+  app.innerHTML = Object.entries(retos).map(([id, def]) => {
+    const deReto = datos.filter(d => d.reto === id);
+    if (!deReto.length) return '';
+    const equipos = [...new Set(deReto.map(d => d.equipo))];
+    return `<section class="reto"><h2>${esc(def.nombre)}</h2>${equipos.map(eq => {
+      const a = deReto.find(d => d.equipo === eq && clave(d.modelo) === '51');
+      const b = deReto.find(d => d.equipo === eq && clave(d.modelo) === '52');
+      return `<div class="duelo"><div class="equipo">${esc(eq)}</div>${carril(a, def, b, '51')}${carril(b, def, a, '52')}</div>`;
+    }).join('')}</section>`;
+  }).join('');
+}
+
+async function ciclo() {
+  try { const [r, d] = await cargar(); pintar(r, d); document.getElementById('actualizado').textContent = 'última lectura ' + new Date().toLocaleTimeString('es-CO'); }
+  catch (e) { document.getElementById('actualizado').textContent = 'sin conexión con los resultados'; }
+}
+ciclo(); setInterval(ciclo, LOCAL ? 3000 : 30000);
+</script>
+</body>
+</html>

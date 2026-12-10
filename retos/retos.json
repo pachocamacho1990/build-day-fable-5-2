@@ -1,0 +1,59 @@
+{
+  "isla-abierta": {
+    "nombre": "Isla Abierta · mundo abierto",
+    "hitos": ["M0","M1","M2","M3","M4","M5","M6","M7","M8","M9","M10"],
+    "metricas": {
+      "tests_pasan": {"label": "Tests que pasan", "mejor": "alto"},
+      "tests_total": {"label": "Tests totales", "mejor": "alto"},
+      "fps": {"label": "FPS promedio", "mejor": "alto"},
+      "errores_consola": {"label": "Errores en consola (5 min)", "mejor": "bajo"}
+    }
+  },
+  "robotica": {
+    "nombre": "Robótica · brazo que ve y clasifica",
+    "hitos": ["R0","R1","R2","R3","R4","R5","R6","R7"],
+    "metricas": {
+      "tasa_exito": {"label": "Éxito en 10 semillas (%)", "mejor": "alto"},
+      "error_percepcion_mm": {"label": "Error de percepción (mm)", "mejor": "bajo"},
+      "choques": {"label": "Choques", "mejor": "bajo"},
+      "caidas": {"label": "Caídas por corrida", "mejor": "bajo"},
+      "tiempo_sim_s": {"label": "Tiempo simulado (s)", "mejor": "bajo"}
+    }
+  },
+  "fisica": {
+    "nombre": "Física medible · mundo 3D",
+    "hitos": ["F0","F1","F2","F3","F4","F5","F6","F7","F8"],
+    "metricas": {
+      "err_proyectil_pct": {"label": "Error proyectil (%)", "mejor": "bajo"},
+      "err_pendulo_pct": {"label": "Error péndulo (%)", "mejor": "bajo"},
+      "err_flotacion_pct": {"label": "Error flotación (%)", "mejor": "bajo"},
+      "deriva_momento_pct": {"label": "Deriva de momento (%)", "mejor": "bajo"},
+      "err_suspension_pct": {"label": "Error suspensión (%)", "mejor": "bajo"},
+      "deriva_energia_pct": {"label": "Deriva de energía (%)", "mejor": "bajo"},
+      "fps": {"label": "FPS", "mejor": "alto"}
+    }
+  },
+  "migracion": {
+    "nombre": "Migración · Python heredado a Rust",
+    "hitos": ["G0","G1","G2","G3","G4","G5","G6"],
+    "metricas": {
+      "cobertura_pct": {"label": "Cobertura del original (%)", "mejor": "alto"},
+      "casos_diferenciales": {"label": "Casos diferenciales", "mejor": "alto"},
+      "diferencias": {"label": "Diferencias encontradas", "mejor": "bajo"},
+      "unsafe": {"label": "Bloques unsafe", "mejor": "bajo"},
+      "clippy_warnings": {"label": "Warnings de clippy", "mejor": "bajo"},
+      "factor_mejora": {"label": "Factor de mejora (x)", "mejor": "alto"}
+    }
+  },
+  "weight-space": {
+    "nombre": "Weight-space programming",
+    "hitos": ["W0","W1","W2","W3","W4","W5"],
+    "metricas": {
+      "redes_identificadas": {"label": "Redes identificadas (de 5)", "mejor": "alto"},
+      "control_permutacion": {"label": "Aciertos con etiquetas permutadas (de 5)", "mejor": "alto"},
+      "recuperacion_pct": {"label": "Exactitud recuperada (%)", "mejor": "alto"},
+      "exactitud_escrita_pct": {"label": "Exactitud de la red escrita (%)", "mejor": "alto"},
+      "exactitud_gradiente_pct": {"label": "Línea base con gradiente (%)", "mejor": "alto"}
+    }
+  }
+}
